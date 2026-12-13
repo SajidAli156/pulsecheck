@@ -1,6 +1,5 @@
-
 import { useEffect, useState } from "react";
-
+import AddMonitorModal from "../components/AddMonitorModal";
 import {
   Server,
   CheckCircle2,
@@ -21,7 +20,7 @@ function Dashboard() {
   const [monitors, setMonitors] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   // Fetch monitors when the dashboard loads
   useEffect(() => {
     let ignore = false;
@@ -40,7 +39,7 @@ function Dashboard() {
         if (!ignore) {
           setError(
             err.response?.data?.message ||
-              "Unable to load monitors. Please check your backend connection."
+              "Unable to load monitors. Please check your backend connection.",
           );
         }
       } finally {
@@ -71,7 +70,7 @@ function Dashboard() {
 
       setError(
         err.response?.data?.message ||
-          "Unable to refresh monitors. Please try again."
+          "Unable to refresh monitors. Please try again.",
       );
     } finally {
       setLoading(false);
@@ -82,24 +81,22 @@ function Dashboard() {
   const totalMonitors = monitors.length;
 
   const operationalMonitors = monitors.filter(
-    (monitor) => monitor.isActive && monitor.status === "up"
+    (monitor) => monitor.isActive && monitor.status === "up",
   ).length;
 
   const failingMonitors = monitors.filter(
-    (monitor) => monitor.isActive && monitor.status === "down"
+    (monitor) => monitor.isActive && monitor.status === "down",
   ).length;
 
   const responseTimes = monitors
     .map((monitor) => monitor.lastResponseTime)
-    .filter(
-      (time) => typeof time === "number" && Number.isFinite(time)
-    );
+    .filter((time) => typeof time === "number" && Number.isFinite(time));
 
   const averageResponseTime =
     responseTimes.length > 0
       ? Math.round(
           responseTimes.reduce((total, time) => total + time, 0) /
-            responseTimes.length
+            responseTimes.length,
         )
       : null;
 
@@ -160,7 +157,10 @@ function Dashboard() {
               <Bell size={19} />
             </button>
 
-            <button className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-500">
+            <button
+              onClick={() => setIsAddModalOpen(true)}
+              className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-500"
+            >
               <Plus size={18} />
               Add Monitor
             </button>
@@ -234,10 +234,7 @@ function Dashboard() {
               disabled={loading}
               className="flex items-center gap-2 rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-300 hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <RefreshCw
-                size={14}
-                className={loading ? "animate-spin" : ""}
-              />
+              <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
               Refresh
             </button>
           </div>
@@ -256,12 +253,8 @@ function Dashboard() {
                 <tr className="border-b border-slate-800 text-xs uppercase tracking-wider text-slate-500">
                   <th className="px-6 py-4 font-medium">Monitor</th>
                   <th className="px-6 py-4 font-medium">Status</th>
-                  <th className="px-6 py-4 font-medium">
-                    Response Time
-                  </th>
-                  <th className="px-6 py-4 font-medium">
-                    Last Checked
-                  </th>
+                  <th className="px-6 py-4 font-medium">Response Time</th>
+                  <th className="px-6 py-4 font-medium">Last Checked</th>
                   <th className="px-6 py-4"></th>
                 </tr>
               </thead>
@@ -367,6 +360,11 @@ function Dashboard() {
           PulseCheck · API Health Monitoring Platform
         </p>
       </main>
+      <AddMonitorModal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        onMonitorAdded={handleRefresh}
+      />
     </div>
   );
 }

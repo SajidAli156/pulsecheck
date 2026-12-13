@@ -17,6 +17,7 @@ import StatCard from "../components/StatCard";
 import api from "../services/api";
 import AddMonitorModal from "../components/AddMonitorModal";
 import MonitorActions from "../components/MonitorActions";
+import MonitorDetails from "../components/MonitorDetails";
 
 function Dashboard() {
   const [monitors, setMonitors] = useState([]);
@@ -24,6 +25,7 @@ function Dashboard() {
   const [error, setError] = useState("");
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [actionLoadingId, setActionLoadingId] = useState(null);
+  const [selectedMonitor, setSelectedMonitor] = useState(null);
 
   useEffect(() => {
     let ignore = false;
@@ -106,6 +108,11 @@ function Dashboard() {
 
     try {
       await api.delete(`/monitors/${monitor._id}`);
+
+      if (selectedMonitor?._id === monitor._id) {
+        setSelectedMonitor(null);
+      }
+
       await handleRefresh();
     } catch (err) {
       console.error("Failed to delete monitor:", err);
@@ -167,6 +174,22 @@ function Dashboard() {
         return "bg-slate-500/10 text-slate-400";
     }
   };
+
+  // Show the selected monitor's details when one is selected.
+  if (selectedMonitor) {
+    const currentMonitor = monitors.find(
+      (monitor) => monitor._id === selectedMonitor._id
+    );
+
+    if (currentMonitor) {
+      return (
+        <MonitorDetails
+          monitor={currentMonitor}
+          onBack={() => setSelectedMonitor(null)}
+        />
+      );
+    }
+  }
 
   return (
     <div className="flex min-h-screen bg-[#090f1d] text-white">
@@ -318,12 +341,18 @@ function Dashboard() {
                         className="border-b border-slate-800/70 last:border-0 hover:bg-slate-800/30"
                       >
                         <td className="px-6 py-5">
-                          <p className="text-sm font-medium text-white">
-                            {monitor.name}
-                          </p>
-                          <p className="mt-1 text-xs text-slate-500">
-                            {monitor.url}
-                          </p>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedMonitor(monitor)}
+                            className="text-left"
+                          >
+                            <p className="text-sm font-medium text-blue-400 transition hover:text-blue-300">
+                              {monitor.name}
+                            </p>
+                            <p className="mt-1 text-xs text-slate-500">
+                              {monitor.url}
+                            </p>
+                          </button>
                         </td>
 
                         <td className="px-6 py-5">

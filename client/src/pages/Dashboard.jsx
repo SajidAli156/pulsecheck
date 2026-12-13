@@ -1,5 +1,6 @@
+
 import { useEffect, useState } from "react";
-import AddMonitorModal from "../components/AddMonitorModal";
+
 import {
   Server,
   CheckCircle2,
@@ -9,19 +10,21 @@ import {
   RefreshCw,
   Search,
   Bell,
-  MoreHorizontal,
 } from "lucide-react";
 
 import Sidebar from "../components/Sidebar";
 import StatCard from "../components/StatCard";
 import api from "../services/api";
+import AddMonitorModal from "../components/AddMonitorModal";
+import MonitorActions from "../components/MonitorActions";
 
 function Dashboard() {
   const [monitors, setMonitors] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  // Fetch monitors when the dashboard loads
+  const [actionLoadingId, setActionLoadingId] = useState(null);
+
   useEffect(() => {
     let ignore = false;
 
@@ -39,7 +42,7 @@ function Dashboard() {
         if (!ignore) {
           setError(
             err.response?.data?.message ||
-              "Unable to load monitors. Please check your backend connection.",
+              "Unable to load monitors. Please check your backend connection."
           );
         }
       } finally {
@@ -56,78 +59,110 @@ function Dashboard() {
     };
   }, []);
 
-  // Manually refresh monitors
   const handleRefresh = async () => {
     setLoading(true);
     setError("");
 
     try {
       const response = await api.get("/monitors");
-
       setMonitors(response.data.data);
     } catch (err) {
       console.error("Failed to refresh monitors:", err);
 
       setError(
         err.response?.data?.message ||
-          "Unable to refresh monitors. Please try again.",
+          "Unable to refresh monitors. Please try again."
       );
     } finally {
       setLoading(false);
     }
   };
 
-  // Calculate dashboard statistics
+  const handleToggleStatus = async (monitor) => {
+    setActionLoadingId(monitor._id);
+    setError("");
+
+    try {
+      await api.put(`/monitors/${monitor._id}`, {
+        isActive: !monitor.isActive,
+      });
+
+      await handleRefresh();
+    } catch (err) {
+      console.error("Failed to update monitor:", err);
+
+      setError(
+        err.response?.data?.message ||
+          "Unable to update monitor status."
+      );
+    } finally {
+      setActionLoadingId(null);
+    }
+  };
+
+  const handleDeleteMonitor = async (monitor) => {
+    setActionLoadingId(monitor._id);
+    setError("");
+
+    try {
+      await api.delete(`/monitors/${monitor._id}`);
+      await handleRefresh();
+    } catch (err) {
+      console.error("Failed to delete monitor:", err);
+
+      setError(
+        err.response?.data?.message ||
+          "Unable to delete monitor."
+      );
+    } finally {
+      setActionLoadingId(null);
+    }
+  };
+
   const totalMonitors = monitors.length;
 
   const operationalMonitors = monitors.filter(
-    (monitor) => monitor.isActive && monitor.status === "up",
+    (monitor) => monitor.isActive && monitor.status === "up"
   ).length;
 
   const failingMonitors = monitors.filter(
-    (monitor) => monitor.isActive && monitor.status === "down",
+    (monitor) => monitor.isActive && monitor.status === "down"
   ).length;
 
   const responseTimes = monitors
     .map((monitor) => monitor.lastResponseTime)
-    .filter((time) => typeof time === "number" && Number.isFinite(time));
+    .filter(
+      (time) => typeof time === "number" && Number.isFinite(time)
+    );
 
   const averageResponseTime =
     responseTimes.length > 0
       ? Math.round(
           responseTimes.reduce((total, time) => total + time, 0) /
-            responseTimes.length,
+            responseTimes.length
         )
       : null;
 
-  // Format last checked date
   const formatLastChecked = (date) => {
     if (!date) return "Never checked";
-
     return new Date(date).toLocaleString();
   };
 
-  // Get monitor status
   const getMonitorStatus = (monitor) => {
     if (!monitor.isActive) return "Paused";
     if (monitor.status === "up") return "Up";
     if (monitor.status === "down") return "Down";
-
     return "Unknown";
   };
 
-  // Get status badge styling
   const getStatusStyles = (status) => {
     switch (status) {
       case "Up":
         return "bg-emerald-500/10 text-emerald-400";
-
       case "Down":
         return "bg-red-500/10 text-red-400";
-
       case "Paused":
         return "bg-amber-500/10 text-amber-400";
-
       default:
         return "bg-slate-500/10 text-slate-400";
     }
@@ -138,11 +173,9 @@ function Dashboard() {
       <Sidebar />
 
       <main className="min-w-0 flex-1 px-8 py-7">
-        {/* Header */}
         <header className="mb-9 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold">Dashboard</h1>
-
             <p className="mt-1 text-sm text-slate-400">
               Monitor and manage your API performance.
             </p>
@@ -167,11 +200,9 @@ function Dashboard() {
           </div>
         </header>
 
-        {/* Summary Cards */}
         <section className="mb-9">
           <div className="mb-4">
             <h2 className="text-lg font-semibold">Overview</h2>
-
             <p className="mt-1 text-sm text-slate-500">
               A quick look at your monitored services.
             </p>
@@ -218,12 +249,10 @@ function Dashboard() {
           </div>
         </section>
 
-        {/* Monitor Table */}
         <section className="overflow-hidden rounded-xl border border-slate-800 bg-[#111b2e]">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 px-6 py-5">
             <div>
               <h2 className="font-semibold">Your Monitors</h2>
-
               <p className="mt-1 text-xs text-slate-500">
                 Monitor the health of your API endpoints.
               </p>
@@ -234,19 +263,20 @@ function Dashboard() {
               disabled={loading}
               className="flex items-center gap-2 rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-300 hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
+              <RefreshCw
+                size={14}
+                className={loading ? "animate-spin" : ""}
+              />
               Refresh
             </button>
           </div>
 
-          {/* Error Message */}
           {error && (
             <div className="m-6 rounded-lg border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-400">
               {error}
             </div>
           )}
 
-          {/* Table */}
           <div className="overflow-x-auto">
             <table className="w-full min-w-[750px] text-left">
               <thead>
@@ -262,28 +292,19 @@ function Dashboard() {
               <tbody>
                 {loading ? (
                   <tr>
-                    <td
-                      colSpan="5"
-                      className="px-6 py-12 text-center text-sm text-slate-400"
-                    >
+                    <td colSpan="5" className="px-6 py-12 text-center text-sm text-slate-400">
                       Loading monitors...
                     </td>
                   </tr>
                 ) : error ? (
                   <tr>
-                    <td
-                      colSpan="5"
-                      className="px-6 py-12 text-center text-sm text-slate-500"
-                    >
+                    <td colSpan="5" className="px-6 py-12 text-center text-sm text-slate-500">
                       Could not load monitor data.
                     </td>
                   </tr>
                 ) : monitors.length === 0 ? (
                   <tr>
-                    <td
-                      colSpan="5"
-                      className="px-6 py-12 text-center text-sm text-slate-400"
-                    >
+                    <td colSpan="5" className="px-6 py-12 text-center text-sm text-slate-400">
                       No monitors found. Add your first monitor to get started.
                     </td>
                   </tr>
@@ -300,7 +321,6 @@ function Dashboard() {
                           <p className="text-sm font-medium text-white">
                             {monitor.name}
                           </p>
-
                           <p className="mt-1 text-xs text-slate-500">
                             {monitor.url}
                           </p>
@@ -321,7 +341,6 @@ function Dashboard() {
                                       : "bg-slate-400"
                               }`}
                             />
-
                             {status}
                           </span>
                         </td>
@@ -337,9 +356,12 @@ function Dashboard() {
                         </td>
 
                         <td className="px-6 py-5 text-right">
-                          <button className="text-slate-500 hover:text-white">
-                            <MoreHorizontal size={19} />
-                          </button>
+                          <MonitorActions
+                            monitor={monitor}
+                            onToggleStatus={handleToggleStatus}
+                            onDelete={handleDeleteMonitor}
+                            loading={actionLoadingId === monitor._id}
+                          />
                         </td>
                       </tr>
                     );
@@ -360,6 +382,7 @@ function Dashboard() {
           PulseCheck · API Health Monitoring Platform
         </p>
       </main>
+
       <AddMonitorModal
         isOpen={isAddModalOpen}
         onClose={() => setIsAddModalOpen(false)}

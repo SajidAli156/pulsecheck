@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 
 import {
@@ -44,7 +43,7 @@ function Dashboard() {
         if (!ignore) {
           setError(
             err.response?.data?.message ||
-              "Unable to load monitors. Please check your backend connection."
+              "Unable to load monitors. Please check your backend connection.",
           );
         }
       } finally {
@@ -61,6 +60,37 @@ function Dashboard() {
     };
   }, []);
 
+  // Automatically refresh monitor data every 30 seconds.
+  useEffect(() => {
+    let isFetching = false;
+
+    const intervalId = window.setInterval(async () => {
+      if (isFetching) return;
+
+      isFetching = true;
+
+      try {
+        const response = await api.get("/monitors");
+
+        setMonitors(response.data.data);
+        setError("");
+      } catch (err) {
+        console.error("Automatic refresh failed:", err);
+
+        setError(
+          err.response?.data?.message ||
+            "Unable to automatically refresh monitor data.",
+        );
+      } finally {
+        isFetching = false;
+      }
+    }, 30000);
+
+    return () => {
+      window.clearInterval(intervalId);
+    };
+  }, []);
+
   const handleRefresh = async () => {
     setLoading(true);
     setError("");
@@ -73,7 +103,7 @@ function Dashboard() {
 
       setError(
         err.response?.data?.message ||
-          "Unable to refresh monitors. Please try again."
+          "Unable to refresh monitors. Please try again.",
       );
     } finally {
       setLoading(false);
@@ -94,8 +124,7 @@ function Dashboard() {
       console.error("Failed to update monitor:", err);
 
       setError(
-        err.response?.data?.message ||
-          "Unable to update monitor status."
+        err.response?.data?.message || "Unable to update monitor status.",
       );
     } finally {
       setActionLoadingId(null);
@@ -117,10 +146,7 @@ function Dashboard() {
     } catch (err) {
       console.error("Failed to delete monitor:", err);
 
-      setError(
-        err.response?.data?.message ||
-          "Unable to delete monitor."
-      );
+      setError(err.response?.data?.message || "Unable to delete monitor.");
     } finally {
       setActionLoadingId(null);
     }
@@ -129,24 +155,22 @@ function Dashboard() {
   const totalMonitors = monitors.length;
 
   const operationalMonitors = monitors.filter(
-    (monitor) => monitor.isActive && monitor.status === "up"
+    (monitor) => monitor.isActive && monitor.status === "up",
   ).length;
 
   const failingMonitors = monitors.filter(
-    (monitor) => monitor.isActive && monitor.status === "down"
+    (monitor) => monitor.isActive && monitor.status === "down",
   ).length;
 
   const responseTimes = monitors
     .map((monitor) => monitor.lastResponseTime)
-    .filter(
-      (time) => typeof time === "number" && Number.isFinite(time)
-    );
+    .filter((time) => typeof time === "number" && Number.isFinite(time));
 
   const averageResponseTime =
     responseTimes.length > 0
       ? Math.round(
           responseTimes.reduce((total, time) => total + time, 0) /
-            responseTimes.length
+            responseTimes.length,
         )
       : null;
 
@@ -178,7 +202,7 @@ function Dashboard() {
   // Show the selected monitor's details when one is selected.
   if (selectedMonitor) {
     const currentMonitor = monitors.find(
-      (monitor) => monitor._id === selectedMonitor._id
+      (monitor) => monitor._id === selectedMonitor._id,
     );
 
     if (currentMonitor) {
@@ -286,10 +310,7 @@ function Dashboard() {
               disabled={loading}
               className="flex items-center gap-2 rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-300 hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <RefreshCw
-                size={14}
-                className={loading ? "animate-spin" : ""}
-              />
+              <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
               Refresh
             </button>
           </div>
@@ -315,19 +336,28 @@ function Dashboard() {
               <tbody>
                 {loading ? (
                   <tr>
-                    <td colSpan="5" className="px-6 py-12 text-center text-sm text-slate-400">
+                    <td
+                      colSpan="5"
+                      className="px-6 py-12 text-center text-sm text-slate-400"
+                    >
                       Loading monitors...
                     </td>
                   </tr>
                 ) : error ? (
                   <tr>
-                    <td colSpan="5" className="px-6 py-12 text-center text-sm text-slate-500">
+                    <td
+                      colSpan="5"
+                      className="px-6 py-12 text-center text-sm text-slate-500"
+                    >
                       Could not load monitor data.
                     </td>
                   </tr>
                 ) : monitors.length === 0 ? (
                   <tr>
-                    <td colSpan="5" className="px-6 py-12 text-center text-sm text-slate-400">
+                    <td
+                      colSpan="5"
+                      className="px-6 py-12 text-center text-sm text-slate-400"
+                    >
                       No monitors found. Add your first monitor to get started.
                     </td>
                   </tr>

@@ -2,6 +2,16 @@
 
 PulseCheck is a full-stack API health monitoring platform that automatically checks API endpoints, tracks their availability and response times, and provides historical performance insights through an interactive dashboard.
 
+## Screenshots
+
+### Dashboard
+
+![PulseCheck Dashboard](screenshots/dashboard.png)
+
+### Monitor Details & Response Time Analytics
+
+![Monitor Details](screenshots/monitor-details.png)
+
 ## Features
 
 - **API Monitoring:** Add and manage multiple API endpoints.
@@ -16,15 +26,15 @@ PulseCheck is a full-stack API health monitoring platform that automatically che
 
 ## Tech Stack
 
-| Category | Technologies |
-|---|---|
-| Frontend | React.js, Vite |
-| Styling | Tailwind CSS |
-| Charts | Recharts |
-| Backend | Node.js, Express.js |
-| Database | MongoDB Atlas, Mongoose |
-| HTTP Client | Axios |
-| Scheduling | node-cron |
+| Category    | Technologies            |
+| ----------- | ----------------------- |
+| Frontend    | React.js, Vite          |
+| Styling     | Tailwind CSS            |
+| Charts      | Recharts                |
+| Backend     | Node.js, Express.js     |
+| Database    | MongoDB Atlas, Mongoose |
+| HTTP Client | Axios                   |
+| Scheduling  | node-cron               |
 
 ## Project Structure
 
@@ -110,13 +120,13 @@ Open the local URL provided by Vite in your browser.
 
 ## API Endpoints
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/monitors` | Create a monitor |
-| GET | `/api/monitors` | Get all monitors |
-| PUT | `/api/monitors/:id` | Update a monitor |
-| DELETE | `/api/monitors/:id` | Delete a monitor |
-| GET | `/api/monitors/:id/checks` | Get monitoring history |
+| Method | Endpoint                   | Description            |
+| ------ | -------------------------- | ---------------------- |
+| POST   | `/api/monitors`            | Create a monitor       |
+| GET    | `/api/monitors`            | Get all monitors       |
+| PUT    | `/api/monitors/:id`        | Update a monitor       |
+| DELETE | `/api/monitors/:id`        | Delete a monitor       |
+| GET    | `/api/monitors/:id/checks` | Get monitoring history |
 
 ## How Monitoring Works
 

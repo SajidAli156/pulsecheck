@@ -6,11 +6,11 @@ PulseCheck is a full-stack API health monitoring platform that automatically che
 
 ### Dashboard
 
-![PulseCheck Dashboard](screenshots/dashboard)
+![PulseCheck Dashboard](screenshots/dashboard.png)
 
 ### Monitor Details & Response Time Analytics
 
-![Monitor Details](screenshots/monitor-details)
+![Monitor Details](screenshots/monitor-details.png)
 
 ## Features
 
